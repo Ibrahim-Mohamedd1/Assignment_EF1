@@ -27,28 +27,64 @@ namespace Assignment_EF.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
 
-            modelBuilder.Entity<Course>(entity =>
-            {
-                entity.ToTable("Course");
-                entity.HasKey(c => c.ID);
-                entity.Property(c => c.Name).IsRequired().HasMaxLength(100);
-                entity.Property(c => c.Description).HasMaxLength(500);
-            });
-
-            modelBuilder.Entity<Instructor>(entity =>
-            {
-                entity.ToTable("Instructor");
-                entity.HasKey(i => i.ID);
-                entity.Property(i => i.Name).IsRequired().HasMaxLength(80);
-                entity.Property(i => i.Salary).HasColumnType("decimal(18,2)");
-                entity.Property(i => i.HourRateBouns).HasColumnType("decimal(10,2)");
-            });
-
             modelBuilder.Entity<Stud_Course>()
-                .HasKey(sc => new { sc.Stud_ID, sc.Course_ID });
+           .HasKey(sc => new { sc.Stud_ID, sc.Course_ID });
 
             modelBuilder.Entity<Course_Inst>()
                 .HasKey(ci => new { ci.Inst_ID, ci.Course_ID });
+
+            modelBuilder.Entity<Student>()
+                .HasOne(s => s.Department)
+                .WithMany(d => d.Students)
+                .HasForeignKey(s => s.Dep_Id);
+
+            modelBuilder.Entity<Department>()
+                .HasOne(d => d.Instructor)
+                .WithMany() 
+                .HasForeignKey(d => d.Ins_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Course>()
+                .HasOne(c => c.Topic)
+                .WithMany(t => t.Courses)
+                .HasForeignKey(c => c.Top_ID);
+
+            modelBuilder.Entity<Instructor>()
+                .HasOne(i => i.Department)
+                .WithMany(d => d.Instructors)
+                .HasForeignKey(i => i.Dept_ID);
+
+            modelBuilder.Entity<Stud_Course>()
+                .HasOne(sc => sc.Student)
+                .WithMany(s => s.Stud_Courses)
+                .HasForeignKey(sc => sc.Stud_ID);
+
+            modelBuilder.Entity<Stud_Course>()
+                .HasOne(sc => sc.Course)
+                .WithMany(c => c.Stud_Courses)
+                .HasForeignKey(sc => sc.Course_ID);
+
+            modelBuilder.Entity<Course_Inst>()
+                .HasOne(ci => ci.Instructor)
+                .WithMany(i => i.Course_Insts)
+                .HasForeignKey(ci => ci.Inst_ID);
+
+            modelBuilder.Entity<Course_Inst>()
+                .HasOne(ci => ci.Course)
+                .WithMany(c => c.Course_Insts)
+                .HasForeignKey(ci => ci.Course_ID);
+
+            modelBuilder.Entity<Stud_Course>()
+                .Property(sc => sc.Grade)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<Instructor>()
+                .Property(i => i.Salary)
+                .HasColumnType("decimal(18,2)");
+
+            modelBuilder.Entity<Instructor>()
+                .Property(i => i.HourRateBouns)
+                .HasColumnType("decimal(10,2)");
         }
     }
 }

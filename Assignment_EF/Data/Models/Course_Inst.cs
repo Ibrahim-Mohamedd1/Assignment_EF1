@@ -11,5 +11,8 @@ namespace Assignment_EF.Data.Models
         public int Inst_ID { get; set; }
         public int Course_ID { get; set; }
         public string Evaluate { get; set; }
+
+        public Instructor Instructor { get; set; }
+        public Course Course { get; set; }
     }
 }

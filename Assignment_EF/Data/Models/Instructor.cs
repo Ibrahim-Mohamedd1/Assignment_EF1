@@ -14,5 +14,8 @@ namespace Assignment_EF.Data.Models
         public string Address { get; set; }
         public decimal HourRateBouns { get; set; }
         public int Dept_ID { get; set; }
+
+        public Department Department { get; set; }  
+        public ICollection<Course_Inst> Course_Insts { get; set; }
     }
 }

@@ -10,5 +10,7 @@ namespace Assignment_EF.Data.Models
     {
         public int ID { get; set; }
         public string Name { get; set; }
+
+        public ICollection<Course> Courses { get; set; }
     }
 }

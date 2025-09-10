@@ -11,5 +11,8 @@ namespace Assignment_EF.Data.Models
         public int Stud_ID { get; set; }
         public int Course_ID { get; set; }
         public decimal Grade { get; set; }
+
+        public Student Student { get; set; }
+        public Course Course { get; set; }
     }
 }

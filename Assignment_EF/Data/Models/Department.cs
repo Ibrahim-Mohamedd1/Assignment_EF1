@@ -17,8 +17,11 @@ namespace Assignment_EF.Data.Models
         public string Name { get; set; }
 
         public int Ins_ID { get; set; }
-
-        [Column(TypeName = "date")]
         public DateTime HiringDate { get; set; }
+
+        public Instructor Instructor { get; set; }
+        public ICollection<Student> Students { get; set; }
+        public ICollection<Instructor> Instructors { get; set; }
+
     }
 }
