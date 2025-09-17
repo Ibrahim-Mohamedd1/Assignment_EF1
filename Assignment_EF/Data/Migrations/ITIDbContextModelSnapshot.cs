@@ -17,7 +17,7 @@ namespace Assignment_EF.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.19")
+                .HasAnnotation("ProductVersion", "8.0.20")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -32,23 +32,23 @@ namespace Assignment_EF.Data.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Top_ID")
                         .HasColumnType("int");
 
                     b.HasKey("ID");
 
-                    b.ToTable("Course", (string)null);
+                    b.HasIndex("Top_ID");
+
+                    b.ToTable("Courses");
                 });
 
             modelBuilder.Entity("Assignment_EF.Data.Models.Course_Inst", b =>
@@ -65,6 +65,8 @@ namespace Assignment_EF.Data.Migrations
 
                     b.HasKey("Inst_ID", "Course_ID");
 
+                    b.HasIndex("Course_ID");
+
                     b.ToTable("Course_Insts");
                 });
 
@@ -77,7 +79,7 @@ namespace Assignment_EF.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
                     b.Property<DateTime>("HiringDate")
-                        .HasColumnType("date");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Ins_ID")
                         .HasColumnType("int");
@@ -88,6 +90,8 @@ namespace Assignment_EF.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("Ins_ID");
 
                     b.ToTable("Departments");
                 });
@@ -112,15 +116,16 @@ namespace Assignment_EF.Data.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Salary")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("ID");
 
-                    b.ToTable("Instructor", (string)null);
+                    b.HasIndex("Dept_ID");
+
+                    b.ToTable("Instructors");
                 });
 
             modelBuilder.Entity("Assignment_EF.Data.Models.Stud_Course", b =>
@@ -132,9 +137,12 @@ namespace Assignment_EF.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("Grade")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.HasKey("Stud_ID", "Course_ID");
+
+                    b.HasIndex("Course_ID");
 
                     b.ToTable("Stud_Courses");
                 });
@@ -167,6 +175,8 @@ namespace Assignment_EF.Data.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("Dep_Id");
+
                     b.ToTable("Students");
                 });
 
@@ -185,6 +195,117 @@ namespace Assignment_EF.Data.Migrations
                     b.HasKey("ID");
 
                     b.ToTable("Topics");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Course", b =>
+                {
+                    b.HasOne("Assignment_EF.Data.Models.Topic", "Topic")
+                        .WithMany("Courses")
+                        .HasForeignKey("Top_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Topic");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Course_Inst", b =>
+                {
+                    b.HasOne("Assignment_EF.Data.Models.Course", "Course")
+                        .WithMany("Course_Insts")
+                        .HasForeignKey("Course_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Assignment_EF.Data.Models.Instructor", "Instructor")
+                        .WithMany("Course_Insts")
+                        .HasForeignKey("Inst_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Instructor");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Department", b =>
+                {
+                    b.HasOne("Assignment_EF.Data.Models.Instructor", "Instructor")
+                        .WithMany()
+                        .HasForeignKey("Ins_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Instructor");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Instructor", b =>
+                {
+                    b.HasOne("Assignment_EF.Data.Models.Department", "Department")
+                        .WithMany("Instructors")
+                        .HasForeignKey("Dept_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Stud_Course", b =>
+                {
+                    b.HasOne("Assignment_EF.Data.Models.Course", "Course")
+                        .WithMany("Stud_Courses")
+                        .HasForeignKey("Course_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Assignment_EF.Data.Models.Student", "Student")
+                        .WithMany("Stud_Courses")
+                        .HasForeignKey("Stud_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Student", b =>
+                {
+                    b.HasOne("Assignment_EF.Data.Models.Department", "Department")
+                        .WithMany("Students")
+                        .HasForeignKey("Dep_Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Course", b =>
+                {
+                    b.Navigation("Course_Insts");
+
+                    b.Navigation("Stud_Courses");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Department", b =>
+                {
+                    b.Navigation("Instructors");
+
+                    b.Navigation("Students");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Instructor", b =>
+                {
+                    b.Navigation("Course_Insts");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Student", b =>
+                {
+                    b.Navigation("Stud_Courses");
+                });
+
+            modelBuilder.Entity("Assignment_EF.Data.Models.Topic", b =>
+                {
+                    b.Navigation("Courses");
                 });
 #pragma warning restore 612, 618
         }

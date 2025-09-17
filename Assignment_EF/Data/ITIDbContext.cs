@@ -21,7 +21,7 @@ namespace Assignment_EF.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer("Server=Bemixz\\MSSQLSERVER01;Database=ITI;Trusted_Connection=True; TrustServerCertificate=True");
+            optionsBuilder.UseSqlServer("Server=Bemixz\\MSSQLSERVER01;Database=ITI;Trusted_Connection=True; TrustServerCertificate=True").UseLazyLoadingProxies();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

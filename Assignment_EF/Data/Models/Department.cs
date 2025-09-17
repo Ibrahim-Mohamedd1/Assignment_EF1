@@ -19,9 +19,9 @@ namespace Assignment_EF.Data.Models
         public int Ins_ID { get; set; }
         public DateTime HiringDate { get; set; }
 
-        public Instructor Instructor { get; set; }
-        public ICollection<Student> Students { get; set; }
-        public ICollection<Instructor> Instructors { get; set; }
+        public virtual Instructor Instructor { get; set; }
+        public virtual ICollection<Student> Students { get; set; }
+        public virtual ICollection<Instructor> Instructors { get; set; }
 
     }
 }
